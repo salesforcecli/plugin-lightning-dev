@@ -15,11 +15,14 @@
  */
 
 import type { Logger } from '@salesforce/core';
-import { Messages } from '@salesforce/core';
+import { Lifecycle, Messages } from '@salesforce/core';
 import packageJsonImport from '../../package.json' with { type: 'json' };
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const sharedMessages = Messages.loadMessages('@salesforce/plugin-lightning-dev', 'shared.utils');
+
+// this and all supported versions below it are deprecated
+const maxDeprecatedApiVersion = 67;
 
 type PackageJson = {
   apiVersionMetadata: Record<string, unknown>;
@@ -71,6 +74,11 @@ function resolveApiVersion(orgApiVersion: string): string {
  */
 export async function loadLwcModule(orgApiVersion: string): Promise<LwcModule> {
   const version = resolveApiVersion(orgApiVersion);
+  if (parseInt(version, 10) <= maxDeprecatedApiVersion) {
+    await Lifecycle.getInstance().emitWarning(
+      sharedMessages.getMessage('warning.org.api-deprecated', [version, `${maxDeprecatedApiVersion}.0`]),
+    );
+  }
   const packageName = `@lwc/sfdx-local-dev-dist-${version}`;
 
   try {

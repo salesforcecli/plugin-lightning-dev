@@ -15,9 +15,63 @@
  */
 
 import { expect } from 'chai';
+import { Lifecycle } from '@salesforce/core';
+import { TestContext } from '@salesforce/core/testSetup';
 import { loadLwcModule } from '../../src/shared/dependencyLoader.js';
 
 describe('DependencyLoader', () => {
+  const $$ = new TestContext();
+
+  afterEach(() => {
+    $$.restore();
+  });
+
+  /**
+   * Loads the module for a supported version, ignoring errors raised by importing
+   * the real LWC package in Node (e.g. missing browser globals).
+   */
+  async function loadIgnoringImportErrors(version: string): Promise<void> {
+    try {
+      await loadLwcModule(version);
+    } catch (error) {
+      expect((error as Error).message).to.not.include('supports only');
+    }
+  }
+
+  for (const version of ['66.0', '67.0']) {
+    it(`emits a deprecation warning for API version ${version}`, async () => {
+      const emitWarningStub = $$.SANDBOX.stub(Lifecycle.prototype, 'emitWarning').resolves();
+
+      await loadIgnoringImportErrors(version);
+
+      expect(emitWarningStub.calledOnce).to.be.true;
+      const warning = emitWarningStub.firstCall.args[0];
+      expect(warning).to.include(`API version ${version}`);
+      expect(warning).to.include('67.0 and earlier is deprecated');
+    });
+  }
+
+  it('does not emit a deprecation warning for API version 68.0', async () => {
+    const emitWarningStub = $$.SANDBOX.stub(Lifecycle.prototype, 'emitWarning').resolves();
+
+    await loadIgnoringImportErrors('68.0');
+
+    expect(emitWarningStub.called).to.be.false;
+  });
+
+  it('does not emit a deprecation warning for an unsupported API version', async () => {
+    const emitWarningStub = $$.SANDBOX.stub(Lifecycle.prototype, 'emitWarning').resolves();
+
+    try {
+      await loadLwcModule('99.0');
+      expect.fail('Should have thrown for unsupported API version');
+    } catch (error) {
+      expect((error as Error).message).to.include('supports only');
+    }
+
+    expect(emitWarningStub.called).to.be.false;
+  });
+
   it('exists and has expected method', () => {
     expect(typeof loadLwcModule).to.equal('function');
   });

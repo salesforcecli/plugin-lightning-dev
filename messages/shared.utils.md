@@ -58,6 +58,10 @@ Couldn't find entity ID while generating preview arguments
 
 Your org is on API Version %s. This version of the plugin supports only versions %s. Please update your plugin.
 
+# warning.org.api-deprecated
+
+Your org is on API version %s. Support for API versions %s and earlier is deprecated and will be removed in a future release of this plugin.
+
 # error.no-project
 
 This command is required to run from within a Salesforce project directory. %s
