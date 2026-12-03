@@ -1,3 +1,9 @@
+## [6.2.25](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.24...6.2.25) (2026-12-03)
+
+### Bug Fixes
+
+- add API version 69.0 support for 266 cutover @W-24749796@ ([#708](https://github.com/salesforcecli/plugin-lightning-dev/issues/708)) ([78eead5](https://github.com/salesforcecli/plugin-lightning-dev/commit/78eead5f9a3198cace63fde7fe363949d8de5467))
+
 ## [6.2.24](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.23...6.2.24) (2026-11-18)
 
 ### Bug Fixes
