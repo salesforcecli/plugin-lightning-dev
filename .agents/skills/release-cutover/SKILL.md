@@ -61,7 +61,9 @@ Use a file-edit tool, not `sed`/`sd`; multi-line regex replacements in JSON fail
 - add `apiVersionMetadata["N.0"] = { "dependencies": { "@lwc/sfdx-local-dev-dist": "~X.Y.Z" } }`;
 - set the base `"@lwc/sfdx-local-dev-dist"` dependency to `~X.Y.Z`. `.husky/check-versions.js` requires the base range to equal the highest-numbered alias. If the base is already `~X.Y.Z`, there's nothing to change.
 
-No source change is needed: `resolveApiVersion` and the "supports only versions ..." message both read `apiVersionMetadata`.
+Then add `'N.0': typeof import('@lwc/sfdx-local-dev-dist-N.0');` to the `LwcDistModules` map in `test/shared/dependencyLoader.test-d.ts`, keeping version order. Without the entry, `tsc` fails with `Property '"N.0"' is missing`. If the new build fails the `LwcModule` check, its exports have changed shape. Stop and show the user the `tsc` error; don't loosen `LwcModule` to make it pass.
+
+No other source change is needed: `resolveApiVersion` and the "supports only versions ..." message both read `apiVersionMetadata`.
 
 Past example: commit `78eead5` ("add API version 69.0 support for 266 cutover"). Ignore its `src/types/aliased-deps.d.ts` change; that file no longer exists.
 
@@ -72,6 +74,7 @@ Past example: commit `78eead5` ("add API version 69.0 support for 266 cutover").
 3. **Edit `package.json`:** delete those `apiVersionMetadata` entries and their `@lwc/sfdx-local-dev-dist-<v>` aliases. Don't touch the base dependency; it tracks the highest version, which stays.
 4. **Leave `maxDeprecatedApiVersion` unchanged.** Removed versions fail in `resolveApiVersion` before the deprecation check runs, so the constant is harmless. The next deprecation bumps it.
 5. **Update `test/shared/dependencyLoader.test.ts`.** The deprecation tests loop over specific versions and expect each one to load. A removed version now throws "supports only" and fails the test. Delete the removed versions from that loop. If no supported version is deprecated anymore, remove the "emits a deprecation warning" tests. Keep the "does not emit" tests and point them at versions that still exist.
+6. **Update `test/shared/dependencyLoader.test-d.ts`.** Delete the removed versions' entries from the `LwcDistModules` map. Each entry imports its alias, so after `yarn install` drops the alias, the leftover entry fails to resolve in `tsc -p ./test`.
 
 ### 4. Install
 
@@ -98,12 +101,13 @@ Run all of these and report the actual output:
 - `node .husky/check-versions.js`: aliases and metadata agree, and the base dep matches the highest alias. It prints nothing on success; exit code 0 means pass.
 - `yarn dedupe-lockfile:check`
 - `yarn build`
+- `npx tsc -p ./test --pretty`: type-checks `test/shared/dependencyLoader.test-d.ts`. Mocha doesn't load that file, so this is its only check.
 - `npx mocha test/shared/dependencyLoader.test.ts` for a fast check, then `yarn test:only` for all unit tests, then the full `yarn test`.
 - Wireit caches results, so a script it reports as skipped or fresh didn't run. If a result matters, run the underlying command directly: `npx nyc mocha "test/**/*.test.ts"` or `npx eslint src test`.
 - For the R2b PR: temporarily set the constant one lower, confirm the N−2 test fails, then restore it.
 - `git status` should show only the files the PR is meant to change:
-  - CLCO PR, add only: `package.json`, `yarn.lock`.
-  - CLCO PR with removals: `package.json`, `yarn.lock`, `test/shared/dependencyLoader.test.ts`.
+  - CLCO PR, add only: `package.json`, `yarn.lock`, `test/shared/dependencyLoader.test-d.ts`.
+  - CLCO PR with removals: `package.json`, `yarn.lock`, `test/shared/dependencyLoader.test.ts`, `test/shared/dependencyLoader.test-d.ts`.
   - R2b PR: `src/shared/dependencyLoader.ts`, `test/shared/dependencyLoader.test.ts`.
 
 ## Commits and PRs
