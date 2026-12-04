@@ -51,12 +51,10 @@ function getSupportedVersionsList(): string {
  * @returns The matched version string (e.g., "65.0")
  * @throws Error if the API version is not supported
  */
-function resolveApiVersion(orgApiVersion: ApiVersion): string {
-  const metadata = packageJson.apiVersionMetadata;
-
-  // Exact match
-  if (metadata[orgApiVersion]) {
-    return orgApiVersion;
+function resolveApiVersion(orgApiVersion: string): ApiVersion {
+  if (Object.hasOwn(packageJson.apiVersionMetadata, orgApiVersion)) {
+    // `packageJson.apiVersionMetadata` is the source of truth for the ApiVersion type
+    return orgApiVersion as ApiVersion;
   }
 
   throw new Error(sharedMessages.getMessage('error.org.api-unsupported', [orgApiVersion, getSupportedVersionsList()]));
@@ -69,7 +67,7 @@ function resolveApiVersion(orgApiVersion: ApiVersion): string {
  * @param orgApiVersion - The API version from the org (e.g., '65.0.1')
  * @returns The loaded module from @lwc/sfdx-local-dev-dist
  */
-export async function loadLwcModule(orgApiVersion: ApiVersion): Promise<LwcModule> {
+export async function loadLwcModule(orgApiVersion: string): Promise<LwcModule> {
   const version = resolveApiVersion(orgApiVersion);
   const packageName = `@lwc/sfdx-local-dev-dist-${version}`;
 

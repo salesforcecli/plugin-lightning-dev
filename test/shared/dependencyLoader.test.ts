@@ -17,7 +17,7 @@
 import { expect } from 'chai';
 import { Lifecycle } from '@salesforce/core';
 import { TestContext } from '@salesforce/core/testSetup';
-import { loadLwcModule } from '../../src/shared/dependencyLoader.js';
+import { ApiVersion, loadLwcModule } from '../../src/shared/dependencyLoader.js';
 
 describe('DependencyLoader', () => {
   const $$ = new TestContext();
@@ -30,7 +30,7 @@ describe('DependencyLoader', () => {
    * Loads the module for a supported version, ignoring errors raised by importing
    * the real LWC package in Node (e.g. missing browser globals).
    */
-  async function loadIgnoringImportErrors(version: string): Promise<void> {
+  async function loadIgnoringImportErrors(version: ApiVersion): Promise<void> {
     try {
       await loadLwcModule(version);
     } catch (error) {
@@ -38,7 +38,7 @@ describe('DependencyLoader', () => {
     }
   }
 
-  for (const version of ['66.0', '67.0']) {
+  for (const version of ['66.0', '67.0'] as const) {
     it(`emits a deprecation warning for API version ${version}`, async () => {
       const emitWarningStub = $$.SANDBOX.stub(Lifecycle.prototype, 'emitWarning').resolves();
 
