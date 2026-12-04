@@ -74,15 +74,11 @@ function resolveApiVersion(orgApiVersion: string): string {
  */
 export async function loadLwcModule(orgApiVersion: string): Promise<LwcModule> {
   const version = resolveApiVersion(orgApiVersion);
-  if (parseInt(version, 10) <= maxDeprecatedApiVersion) {
-    await Lifecycle.getInstance().emitWarning(
-      sharedMessages.getMessage('warning.org.api-deprecated', [version, `${maxDeprecatedApiVersion}.0`]),
-    );
-  }
   const packageName = `@lwc/sfdx-local-dev-dist-${version}`;
 
+  let lwcModule: LwcModule;
   try {
-    return (await import(packageName)) as LwcModule;
+    lwcModule = (await import(packageName)) as LwcModule;
   } catch (error) {
     throw new Error(
       `Failed to load LWC module for version '${version}'. ` +
@@ -91,4 +87,11 @@ export async function loadLwcModule(orgApiVersion: string): Promise<LwcModule> {
       { cause: error },
     );
   }
+
+  if (parseInt(version, 10) <= maxDeprecatedApiVersion) {
+    await Lifecycle.getInstance().emitWarning(
+      sharedMessages.getMessage('warning.org.api-deprecated', [version, `${maxDeprecatedApiVersion}.0`]),
+    );
+  }
+  return lwcModule;
 }
