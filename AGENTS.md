@@ -1,4 +1,4 @@
-# Salesforce CLI Plugin Lightning Dev - Cursor Rules
+# Salesforce CLI Plugin Lightning Dev - Rules for Agents
 
 ## Project Overview
 
