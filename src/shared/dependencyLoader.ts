@@ -14,9 +14,10 @@
  * limitations under the License.
  */
 
+import type { ServerConfig } from '@lwc/sfdx-local-dev-dist';
 import type { Logger } from '@salesforce/core';
 import { Lifecycle, Messages } from '@salesforce/core';
-import packageJsonImport from '../../package.json' with { type: 'json' };
+import packageJson from '../../package.json' with { type: 'json' };
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const sharedMessages = Messages.loadMessages('@salesforce/plugin-lightning-dev', 'shared.utils');
@@ -24,18 +25,14 @@ const sharedMessages = Messages.loadMessages('@salesforce/plugin-lightning-dev',
 // this and all supported versions below it are deprecated
 const maxDeprecatedApiVersion = 67;
 
-type PackageJson = {
-  apiVersionMetadata: Record<string, unknown>;
-};
-
-const packageJson = packageJsonImport as unknown as PackageJson;
+export type ApiVersion = keyof typeof packageJson.apiVersionMetadata;
 
 /**
  * Type for dynamically loaded LWC module from @lwc/sfdx-local-dev-dist
  */
 export type LwcModule = {
   [key: string]: unknown;
-  startLwcDevServer: (config: unknown, logger: Logger) => Promise<unknown>;
+  startLwcDevServer: (config: ServerConfig, logger: Logger) => Promise<unknown>;
   LWCServer: unknown;
   Workspace: unknown;
 };
@@ -54,7 +51,7 @@ function getSupportedVersionsList(): string {
  * @returns The matched version string (e.g., "65.0")
  * @throws Error if the API version is not supported
  */
-function resolveApiVersion(orgApiVersion: string): string {
+function resolveApiVersion(orgApiVersion: ApiVersion): string {
   const metadata = packageJson.apiVersionMetadata;
 
   // Exact match
@@ -72,7 +69,7 @@ function resolveApiVersion(orgApiVersion: string): string {
  * @param orgApiVersion - The API version from the org (e.g., '65.0.1')
  * @returns The loaded module from @lwc/sfdx-local-dev-dist
  */
-export async function loadLwcModule(orgApiVersion: string): Promise<LwcModule> {
+export async function loadLwcModule(orgApiVersion: ApiVersion): Promise<LwcModule> {
   const version = resolveApiVersion(orgApiVersion);
   const packageName = `@lwc/sfdx-local-dev-dist-${version}`;
 
