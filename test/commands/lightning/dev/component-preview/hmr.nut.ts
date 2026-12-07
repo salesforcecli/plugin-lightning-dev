@@ -39,7 +39,7 @@ describe('lightning preview hot module reload', () => {
 
   before(async () => {
     session = await getSession();
-    childProcess = startLightningDevServer(session, { AUTO_ENABLE_LOCAL_DEV: 'true' }, COMPONENT_NAME);
+    childProcess = await startLightningDevServer(session, { AUTO_ENABLE_LOCAL_DEV: 'true' }, COMPONENT_NAME);
     const previewUrl = await getPreviewURL(childProcess.stdout);
     ({ browser, page } = await getPreview(previewUrl, session));
   });
