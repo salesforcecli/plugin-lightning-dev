@@ -41,7 +41,4 @@ jobs:
       os: ${{ matrix.os }}
       command: yarn test:nuts
       retries: 5
-    # Pass only the org-level shared Dev Hub auth URL. If the repo-level TESTKIT_JWT_* secrets
-    # were inherited, testkit's AUTO strategy would pick JWT and use the repo's Org Farm hub.
-    secrets:
-      TESTKIT_AUTH_URL: ${{ secrets.TESTKIT_AUTH_URL }}
+    secrets: inherit

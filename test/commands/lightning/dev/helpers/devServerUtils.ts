@@ -21,7 +21,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TestSession } from '@salesforce/cli-plugins-testkit';
-import { Org } from '@salesforce/core';
 
 const CURRENT_FILE_PATH = fileURLToPath(import.meta.url);
 const CURRENT_DIR_PATH = path.dirname(CURRENT_FILE_PATH);
@@ -32,7 +31,11 @@ export const PLUGIN_ROOT_PATH = path.resolve(CURRENT_DIR_PATH, '../../../../..')
 
 /**
  * Returns the highest org API version the plugin ships a dev server for, read from
- * package.json's `apiVersionMetadata`. Auto-tracks new versions as they are added.
+ * package.json's `apiVersionMetadata`. Scratch orgs are provisioned on whatever API
+ * version the platform currently defaults to, which drifts ahead of the plugin; the
+ * dev server rejects unsupported versions and exits before printing a preview URL.
+ * Pinning the preview to this version keeps the e2e tests decoupled from that drift
+ * and auto-tracks new versions as they are added to package.json.
  *
  * @returns The max supported API version string (e.g. '67.0').
  */
@@ -44,22 +47,6 @@ export function getMaxSupportedApiVersion(): string {
     throw new Error(`No apiVersionMetadata found in ${pkgPath}`);
   }
   return versions.sort((a, b) => parseFloat(b) - parseFloat(a))[0];
-}
-
-/**
- * Returns the API version to run the preview at: the lower of the org's max API version
- * and the plugin's max supported version. Scratch orgs can be ahead of the plugin (the dev
- * server rejects unsupported versions and exits before printing a preview URL) or behind it
- * (requests at a version the org doesn't serve fail), depending on the Dev Hub's instance.
- *
- * @param username - Username of the org to preview against.
- * @returns The API version string to pass as --api-version (e.g. '68.0').
- */
-async function getPreviewApiVersion(username: string): Promise<string> {
-  const org = await Org.create({ aliasOrUsername: username });
-  const orgMaxVersion = await org.retrieveMaxApiVersion();
-  const pluginMaxVersion = getMaxSupportedApiVersion();
-  return parseFloat(orgMaxVersion) < parseFloat(pluginMaxVersion) ? orgMaxVersion : pluginMaxVersion;
 }
 
 /**
@@ -168,11 +155,11 @@ export function waitForProcessExit(
  * @param componentName - Optional component name (--name); if omitted, the CLI may prompt.
  * @returns The spawned child process with piped stdio; use getPreviewURL(stdout) to get the preview URL.
  */
-export async function startLightningDevServer(
+export function startLightningDevServer(
   session: TestSession,
   env = {},
   componentName?: string,
-): Promise<ChildProcessWithoutNullStreams> {
+): ChildProcessWithoutNullStreams {
   const scratchOrg = session.orgs.get('default');
   const username = scratchOrg?.username ?? '';
   const projectDir = session.project?.dir ?? '';
@@ -184,8 +171,11 @@ export async function startLightningDevServer(
     OPEN_BROWSER: 'false',
     LIGHTNING_DEV_PRINT_PREVIEW_URL: 'true',
   };
-  const apiVersion = await getPreviewApiVersion(username);
-  const args = [runJs, 'lightning', 'dev', 'component', '-o', username, '--api-version', apiVersion];
+  // Pin the preview to the plugin's max supported API version. Scratch orgs are
+  // created on the platform's current default API version, which can be newer than
+  // any version the plugin bundles a dev server for; without this the dev server
+  // exits with an "unsupported API version" error and never prints a preview URL.
+  const args = [runJs, 'lightning', 'dev', 'component', '-o', username, '--api-version', getMaxSupportedApiVersion()];
   if (componentName) {
     args.push('--name', componentName);
   }
