@@ -145,7 +145,7 @@ If a new org is required for NUTs tests, these are the steps to create and confi
 NUTs (e2e integration tests) run the plugin against a real org and, for component-preview tests, a real browser (Playwright). Playwright browsers are installed automatically on CI but must be installed manually for local runs:
 
 ```bash
-npx playwright install --with-deps
+node ./node_modules/playwright/cli.js install --with-deps
 ```
 
 To run NUTs locally:
