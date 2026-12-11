@@ -1,3 +1,9 @@
+## [6.2.26](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.25...6.2.26) (2026-12-11)
+
+### Bug Fixes
+
+- repair Playwright setup on Ubuntu and Windows (@W-24846547@) ([#711](https://github.com/salesforcecli/plugin-lightning-dev/issues/711)) ([3991028](https://github.com/salesforcecli/plugin-lightning-dev/commit/3991028f145784cc15d42848ac509c3939e913cc)), closes [#700](https://github.com/salesforcecli/plugin-lightning-dev/issues/700) [#702](https://github.com/salesforcecli/plugin-lightning-dev/issues/702)
+
 ## [6.2.25](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.24...6.2.25) (2026-12-03)
 
 ### Bug Fixes
