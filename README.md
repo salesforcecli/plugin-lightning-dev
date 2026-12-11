@@ -145,7 +145,7 @@ If a new org is required for NUTs tests, these are the steps to create and confi
 NUTs (e2e integration tests) run the plugin against a real org and, for component-preview tests, a real browser (Playwright). Playwright browsers are installed automatically on CI but must be installed manually for local runs:
 
 ```bash
-npx playwright install --with-deps
+node ./node_modules/playwright/cli.js install --with-deps
 ```
 
 To run NUTs locally:
@@ -253,7 +253,7 @@ EXAMPLES
     $ sf lightning dev app --target-org myOrg --device-type ios --device-id "iPhone 15 Pro Max"
 ```
 
-_See code: [src/commands/lightning/dev/app.ts](https://github.com/salesforcecli/plugin-lightning-dev/blob/6.2.25/src/commands/lightning/dev/app.ts)_
+_See code: [src/commands/lightning/dev/app.ts](https://github.com/salesforcecli/plugin-lightning-dev/blob/6.2.26/src/commands/lightning/dev/app.ts)_
 
 ## `sf lightning dev component`
 
@@ -306,7 +306,7 @@ EXAMPLES
     $ sf lightning dev component --name myComponent --target-org myscratch
 ```
 
-_See code: [src/commands/lightning/dev/component.ts](https://github.com/salesforcecli/plugin-lightning-dev/blob/6.2.25/src/commands/lightning/dev/component.ts)_
+_See code: [src/commands/lightning/dev/component.ts](https://github.com/salesforcecli/plugin-lightning-dev/blob/6.2.26/src/commands/lightning/dev/component.ts)_
 
 ## `sf lightning dev site`
 
@@ -359,6 +359,6 @@ EXAMPLES
     $ sf lightning dev site --name "Partner Central"
 ```
 
-_See code: [src/commands/lightning/dev/site.ts](https://github.com/salesforcecli/plugin-lightning-dev/blob/6.2.25/src/commands/lightning/dev/site.ts)_
+_See code: [src/commands/lightning/dev/site.ts](https://github.com/salesforcecli/plugin-lightning-dev/blob/6.2.26/src/commands/lightning/dev/site.ts)_
 
 <!-- commandsstop -->
