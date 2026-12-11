@@ -1,3 +1,51 @@
+## [6.2.26](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.25...6.2.26) (2026-12-11)
+
+### Bug Fixes
+
+- repair Playwright setup on Ubuntu and Windows (@W-24846547@) ([#711](https://github.com/salesforcecli/plugin-lightning-dev/issues/711)) ([3991028](https://github.com/salesforcecli/plugin-lightning-dev/commit/3991028f145784cc15d42848ac509c3939e913cc)), closes [#700](https://github.com/salesforcecli/plugin-lightning-dev/issues/700) [#702](https://github.com/salesforcecli/plugin-lightning-dev/issues/702)
+
+## [6.2.25](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.24...6.2.25) (2026-12-03)
+
+### Bug Fixes
+
+- add API version 69.0 support for 266 cutover @W-24749796@ ([#708](https://github.com/salesforcecli/plugin-lightning-dev/issues/708)) ([78eead5](https://github.com/salesforcecli/plugin-lightning-dev/commit/78eead5f9a3198cace63fde7fe363949d8de5467))
+
+## [6.2.24](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.23...6.2.24) (2026-11-18)
+
+### Bug Fixes
+
+- unblock npm trusted publishing @W-24703038@ ([#702](https://github.com/salesforcecli/plugin-lightning-dev/issues/702)) ([0a86628](https://github.com/salesforcecli/plugin-lightning-dev/commit/0a866285dfb446868aa38d132fed12b9884bef69)), closes [#700](https://github.com/salesforcecli/plugin-lightning-dev/issues/700)
+
+## [6.2.23](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.22...6.2.23) (2026-11-11)
+
+### Bug Fixes
+
+- enable npm trusted publishing @W-24703038@ ([#701](https://github.com/salesforcecli/plugin-lightning-dev/issues/701)) ([db2e0a4](https://github.com/salesforcecli/plugin-lightning-dev/commit/db2e0a4db50aa010deaa0c0fe9288e904919c999))
+
+## [6.2.22](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.21...6.2.22) (2026-10-15)
+
+### Bug Fixes
+
+- add compile step to test:nuts to fix CI JIT pipeline-@W-24507967@ ([#695](https://github.com/salesforcecli/plugin-lightning-dev/issues/695)) ([640776d](https://github.com/salesforcecli/plugin-lightning-dev/commit/640776da3debd549a208bf6f9078af5c141519c0))
+
+## [6.2.21](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.20...6.2.21) (2026-10-12)
+
+### Bug Fixes
+
+- **deps:** dedupe yarn.lock to shrink installed size @W-24460137@ ([#693](https://github.com/salesforcecli/plugin-lightning-dev/issues/693)) ([46e2f32](https://github.com/salesforcecli/plugin-lightning-dev/commit/46e2f32fef81d4d10c911f5de33676e3e579fbd6))
+
+## [6.2.20](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.19...6.2.20) (2026-10-09)
+
+### Bug Fixes
+
+- **deps:** remove unused @lwrjs/api and move lwc to devDependencies @W-24460137@ ([#691](https://github.com/salesforcecli/plugin-lightning-dev/issues/691)) ([eaf5483](https://github.com/salesforcecli/plugin-lightning-dev/commit/eaf5483f08b9e2a48e11075647ee6605dc156e3a))
+
+## [6.2.19](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.18...6.2.19) (2026-09-08)
+
+### Bug Fixes
+
+- add API version 68.0 support for live preview @W-24061445 ([#684](https://github.com/salesforcecli/plugin-lightning-dev/issues/684)) ([7ba91f4](https://github.com/salesforcecli/plugin-lightning-dev/commit/7ba91f4f7de07574caef91d66be3ac49d2176bc0)), closes [#682](https://github.com/salesforcecli/plugin-lightning-dev/issues/682)
+
 ## [6.2.18](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.17...6.2.18) (2026-07-23)
 
 ### Bug Fixes

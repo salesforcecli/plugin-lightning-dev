@@ -1,16 +1,17 @@
 {
   "name": "@salesforce/plugin-lightning-dev",
   "description": "Lightning development tools for LEX, Mobile, and Experience Sites",
-  "version": "6.2.18",
+  "version": "6.2.26",
   "author": "Salesforce",
   "bugs": "https://github.com/forcedotcom/cli/issues",
   "dependencies": {
     "@inquirer/prompts": "^7.5.0",
     "@inquirer/select": "^5.2.1",
-    "@lwc/sfdx-local-dev-dist": "~13.3.19",
+    "@lwc/sfdx-local-dev-dist": "~15.0.12",
     "@lwc/sfdx-local-dev-dist-66.0": "npm:@lwc/sfdx-local-dev-dist@~13.2.24-alpha.0",
     "@lwc/sfdx-local-dev-dist-67.0": "npm:@lwc/sfdx-local-dev-dist@~13.3.19",
-    "@lwrjs/api": "0.21.8",
+    "@lwc/sfdx-local-dev-dist-68.0": "npm:@lwc/sfdx-local-dev-dist@~15.0.7",
+    "@lwc/sfdx-local-dev-dist-69.0": "npm:@lwc/sfdx-local-dev-dist@~15.0.12",
     "@oclif/core": "^4.11.4",
     "@salesforce/core": "^9.0.0",
     "@salesforce/kit": "^4.0.0",
@@ -18,32 +19,33 @@
     "@salesforce/sf-plugins-core": "^13.0.0",
     "axios": "^1.13.5",
     "glob": "^13.0.6",
-    "lwc": "~8.28.2",
     "node-fetch": "^3.3.2",
     "open": "^10.2.0",
     "xml2js": "^0.6.2"
   },
   "devDependencies": {
     "@oclif/plugin-command-snapshot": "^5.3.9",
+    "@playwright/test": "^1.65.0",
     "@salesforce/cli-plugins-testkit": "^5.3.41",
-    "@salesforce/dev-scripts": "^11.0.4",
+    "@salesforce/dev-scripts": "15.0.0",
     "@salesforce/plugin-command-reference": "^3.1.80",
+    "@types/chai": "^4.3.17",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^18",
     "@types/node-fetch": "^2.6.13",
+    "@types/sinon": "^10.0.20",
     "@types/xml2js": "^0.4.14",
-    "@typescript-eslint/eslint-plugin": "^6.21.0",
-    "@playwright/test": "^1.49.0",
-    "playwright": "^1.49.0",
     "dotenv": "^16.5.0",
-    "eslint": "^8.57.0",
-    "eslint-config-prettier": "^9.1.2",
-    "eslint-plugin-header": "^3.1.1",
-    "eslint-plugin-jsdoc": "^46.10.1",
-    "eslint-plugin-sf-plugin": "^1.20.33",
-    "eslint-plugin-unicorn": "^50.0.1",
+    "eslint": "^10.4.0",
+    "eslint-config-salesforce-typescript": "^6.0.0",
+    "eslint-plugin-sf-plugin": "^3.0.1",
     "esmock": "^2.7.3",
+    "lwc": "~8.28.2",
     "oclif": "^4.22.80",
+    "playwright": "^1.65.0",
     "ts-node": "^10.9.2",
-    "typescript": "^5.5.4"
+    "typescript": "^6.0.0",
+    "yarn-deduplicate": "^6.0.2"
   },
   "engines": {
     "node": ">=22.0.0"
@@ -51,8 +53,6 @@
   "files": [
     "/lib",
     "/messages",
-    "/npm-shrinkwrap.json",
-    "/oclif.lock",
     "/oclif.manifest.json",
     "/schemas"
   ],
@@ -96,21 +96,21 @@
     "clean": "sf-clean",
     "clean-all": "sf-clean all",
     "compile": "wireit",
+    "dedupe-lockfile": "yarn-deduplicate yarn.lock --exclude typescript",
+    "dedupe-lockfile:check": "yarn-deduplicate yarn.lock --list --fail --exclude typescript",
     "docs": "sf-docs",
     "fix-license": "eslint src test --fix --rule \"header/header: [2]\"",
     "format": "wireit",
     "link-check": "wireit",
-    "link-lwr": "yarn link @lwrjs/api @lwrjs/app-service @lwrjs/asset-registry @lwrjs/asset-transformer @lwrjs/auth-middleware @lwrjs/base-view-provider @lwrjs/base-view-transformer @lwrjs/client-modules @lwrjs/config @lwrjs/core @lwrjs/dev-proxy-server @lwrjs/diagnostics @lwrjs/esbuild @lwrjs/everywhere @lwrjs/fs-asset-provider @lwrjs/fs-watch @lwrjs/html-view-provider @lwrjs/instrumentation @lwrjs/label-module-provider @lwrjs/lambda @lwrjs/legacy-npm-module-provider @lwrjs/loader @lwrjs/lwc-module-provider @lwrjs/lwc-ssr @lwrjs/markdown-view-provider @lwrjs/module-bundler @lwrjs/module-registry @lwrjs/npm-module-provider @lwrjs/nunjucks-view-provider @lwrjs/o11y @lwrjs/resource-registry @lwrjs/router @lwrjs/security @lwrjs/server @lwrjs/shared-utils @lwrjs/static @lwrjs/tools @lwrjs/types @lwrjs/view-registry lwr",
     "lint": "wireit",
     "postpack": "sf-clean --ignore-signing-artifacts",
     "prepack": "sf-prepack",
     "prepare": "sf-install",
     "test": "wireit",
-    "test:nuts": "npx playwright install --with-deps && mocha \"**/*.nut.ts\" --slow 30000 --timeout 600000 --parallel=false",
-    "test:nuts:local": "npx playwright install --with-deps && node -r dotenv/config ./node_modules/.bin/nyc mocha \"**/*.nut.ts\" --slow 30000 --timeout 600000 --parallel=false",
-    "test:nut:local": "npx playwright install --with-deps && node -r dotenv/config ./node_modules/.bin/nyc mocha --slow 30000 --timeout 600000",
+    "test:nut:local": "node ./node_modules/playwright/cli.js install --with-deps && node -r dotenv/config ./node_modules/.bin/nyc mocha --slow 30000 --timeout 600000",
+    "test:nuts": "yarn compile && node ./node_modules/playwright/cli.js install --with-deps && mocha \"**/*.nut.ts\" --slow 30000 --timeout 600000 --parallel=false",
+    "test:nuts:local": "node ./node_modules/playwright/cli.js install --with-deps && node -r dotenv/config ./node_modules/.bin/nyc mocha \"**/*.nut.ts\" --slow 30000 --timeout 600000 --parallel=false",
     "test:only": "wireit",
-    "unlink-lwr": "yarn unlink @lwrjs/api @lwrjs/app-service @lwrjs/asset-registry @lwrjs/asset-transformer @lwrjs/auth-middleware @lwrjs/base-view-provider @lwrjs/base-view-transformer @lwrjs/client-modules @lwrjs/config @lwrjs/core @lwrjs/dev-proxy-server @lwrjs/diagnostics @lwrjs/esbuild @lwrjs/everywhere @lwrjs/fs-asset-provider @lwrjs/fs-watch @lwrjs/html-view-provider @lwrjs/instrumentation @lwrjs/label-module-provider @lwrjs/lambda @lwrjs/legacy-npm-module-provider @lwrjs/loader @lwrjs/lwc-module-provider @lwrjs/lwc-ssr @lwrjs/markdown-view-provider @lwrjs/module-bundler @lwrjs/module-registry @lwrjs/npm-module-provider @lwrjs/nunjucks-view-provider @lwrjs/o11y @lwrjs/resource-registry @lwrjs/router @lwrjs/security @lwrjs/server @lwrjs/shared-utils @lwrjs/static @lwrjs/tools @lwrjs/types @lwrjs/view-registry lwr",
     "update-snapshots": "node --loader ts-node/esm --no-warnings=ExperimentalWarning \"./bin/dev.js\" snapshot:generate",
     "version": "oclif readme"
   },
@@ -121,7 +121,10 @@
     "**/@salesforce/core": "^9.0.0",
     "**/@salesforce/sf-plugins-core": "^13.0.0",
     "**/@salesforce/ts-types": "^3.0.0",
-    "**/@oclif/core": "^4.11.4"
+    "**/@oclif/core": "^4.11.4",
+    "cliui": "7.0.4",
+    "prettier": "^3.7.4",
+    "pretty-quick": "^4.2.2"
   },
   "wireit": {
     "build": {
@@ -160,6 +163,7 @@
         "src/**/*.ts",
         "test/**/*.ts",
         "messages/**",
+        "**/eslint.config.*",
         "**/.eslint*",
         "**/tsconfig.json"
       ],
@@ -248,12 +252,22 @@
       "dependencies": {
         "@lwc/sfdx-local-dev-dist": "~13.3.11"
       }
+    },
+    "68.0": {
+      "dependencies": {
+        "@lwc/sfdx-local-dev-dist": "~15.0.7"
+      }
+    },
+    "69.0": {
+      "dependencies": {
+        "@lwc/sfdx-local-dev-dist": "~15.0.12"
+      }
     }
   },
   "exports": "./lib/index.js",
   "type": "module",
   "volta": {
-    "node": "20.19.5",
+    "node": "24.15.0",
     "yarn": "1.22.22"
   }
 }
