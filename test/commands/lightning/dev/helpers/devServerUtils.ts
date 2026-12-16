@@ -61,7 +61,27 @@ export async function getPreviewApiVersion(username: string): Promise<string> {
   const org = await Org.create({ aliasOrUsername: username });
   const orgMaxVersion = await org.getConnection().retrieveMaxApiVersion();
   const pluginMaxVersion = getMaxSupportedApiVersion();
-  return parseFloat(orgMaxVersion) < parseFloat(pluginMaxVersion) ? orgMaxVersion : pluginMaxVersion;
+  const previewVersion = parseFloat(orgMaxVersion) < parseFloat(pluginMaxVersion) ? orgMaxVersion : pluginMaxVersion;
+  process.stderr.write(
+    `[nut] org max API ${orgMaxVersion}, plugin max API ${pluginMaxVersion}, previewing at ${previewVersion}\n`,
+  );
+  return previewVersion;
+}
+
+/**
+ * Forwards a dev server's stdout and stderr to the test runner's stderr, prefixed per line,
+ * so CI logs show what the server did after it printed the preview URL.
+ *
+ * @param child - Spawned dev server process with piped stdout and stderr.
+ */
+function forwardDevServerOutput(child: { stdout: Readable; stderr: Readable }): void {
+  const forward = (stream: string) => (chunk: Buffer) => {
+    for (const line of chunk.toString().split(/\r?\n/)) {
+      if (line.trim()) process.stderr.write(`[dev-server ${stream}] ${line}\n`);
+    }
+  };
+  child.stdout.on('data', forward('stdout'));
+  child.stderr.on('data', forward('stderr'));
 }
 
 /**
@@ -194,11 +214,13 @@ export async function startLightningDevServer(
   if (componentName) {
     args.push('--name', componentName);
   }
-  return spawn('node', args, {
+  const child = spawn('node', args, {
     cwd: projectDir,
     env: spawnEnv,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
+  forwardDevServerOutput(child);
+  return child;
 }
 
 /**
