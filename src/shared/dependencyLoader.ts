@@ -14,25 +14,25 @@
  * limitations under the License.
  */
 
+import type { ServerConfig } from '@lwc/sfdx-local-dev-dist';
 import type { Logger } from '@salesforce/core';
-import { Messages } from '@salesforce/core';
-import packageJsonImport from '../../package.json' with { type: 'json' };
+import { Lifecycle, Messages } from '@salesforce/core';
+import packageJson from '../../package.json' with { type: 'json' };
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const sharedMessages = Messages.loadMessages('@salesforce/plugin-lightning-dev', 'shared.utils');
 
-type PackageJson = {
-  apiVersionMetadata: Record<string, unknown>;
-};
+// this and all supported versions below it are deprecated
+const maxDeprecatedApiVersion = 67;
 
-const packageJson = packageJsonImport as unknown as PackageJson;
+export type ApiVersion = keyof typeof packageJson.apiVersionMetadata;
 
 /**
  * Type for dynamically loaded LWC module from @lwc/sfdx-local-dev-dist
  */
 export type LwcModule = {
   [key: string]: unknown;
-  startLwcDevServer: (config: unknown, logger: Logger) => Promise<unknown>;
+  startLwcDevServer: (config: ServerConfig, logger: Logger) => Promise<unknown>;
   LWCServer: unknown;
   Workspace: unknown;
 };
@@ -51,12 +51,10 @@ function getSupportedVersionsList(): string {
  * @returns The matched version string (e.g., "65.0")
  * @throws Error if the API version is not supported
  */
-function resolveApiVersion(orgApiVersion: string): string {
-  const metadata = packageJson.apiVersionMetadata;
-
-  // Exact match
-  if (metadata[orgApiVersion]) {
-    return orgApiVersion;
+function resolveApiVersion(orgApiVersion: string): ApiVersion {
+  if (Object.hasOwn(packageJson.apiVersionMetadata, orgApiVersion)) {
+    // `packageJson.apiVersionMetadata` is the source of truth for the ApiVersion type
+    return orgApiVersion as ApiVersion;
   }
 
   throw new Error(sharedMessages.getMessage('error.org.api-unsupported', [orgApiVersion, getSupportedVersionsList()]));
@@ -73,8 +71,9 @@ export async function loadLwcModule(orgApiVersion: string): Promise<LwcModule> {
   const version = resolveApiVersion(orgApiVersion);
   const packageName = `@lwc/sfdx-local-dev-dist-${version}`;
 
+  let lwcModule: LwcModule;
   try {
-    return (await import(packageName)) as LwcModule;
+    lwcModule = (await import(packageName)) as LwcModule;
   } catch (error) {
     throw new Error(
       `Failed to load LWC module for version '${version}'. ` +
@@ -83,4 +82,11 @@ export async function loadLwcModule(orgApiVersion: string): Promise<LwcModule> {
       { cause: error },
     );
   }
+
+  if (parseInt(version, 10) <= maxDeprecatedApiVersion) {
+    await Lifecycle.getInstance().emitWarning(
+      sharedMessages.getMessage('warning.org.api-deprecated', [version, `${maxDeprecatedApiVersion}.0`]),
+    );
+  }
+  return lwcModule;
 }

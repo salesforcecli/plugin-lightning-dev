@@ -57,6 +57,25 @@ async function establishSessionViaFrontDoor(page: Page, previewOrigin: string, a
 }
 
 /**
+ * Logs browser console errors and warnings, uncaught page errors, failed requests, and
+ * HTTP error responses to the test runner's stderr, so CI logs show why a preview failed
+ * to render.
+ *
+ * @param page - Playwright page.
+ */
+function logPageDiagnostics(page: Page): void {
+  const log = (message: string): boolean => process.stderr.write(`[browser] ${message}\n`);
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' || msg.type() === 'warning') log(`console.${msg.type()}: ${msg.text()}`);
+  });
+  page.on('pageerror', (error) => log(`pageerror: ${error.stack ?? error.message}`));
+  page.on('requestfailed', (request) => log(`requestfailed: ${request.url()} ${request.failure()?.errorText ?? ''}`));
+  page.on('response', (response) => {
+    if (response.status() >= 400) log(`response ${response.status()}: ${response.url()}`);
+  });
+}
+
+/**
  * Launches a headless (or headed, if HEADED env is set) browser, establishes an authenticated
  * session (front-door URL first; falls back to form login if needed), then navigates to the preview URL.
  *
@@ -70,7 +89,11 @@ export async function getPreview(previewUrl: string, session: TestSession): Prom
   const previewOrigin = new URL(previewUrl).origin;
   const headed = process.env.HEADED === 'true' || process.env.HEADED === '1';
   const browser = await chromium.launch({ headless: !headed });
-  const page = await browser.newPage();
+  // The org-hosted preview page opens a WebSocket to the dev server on localhost. Chromium's Local
+  // Network Access checks block that unless granted, and headless mode can't show the prompt.
+  const context = await browser.newContext({ permissions: ['local-network-access'] });
+  const page = await context.newPage();
+  logPageDiagnostics(page);
 
   await establishSessionViaFrontDoor(page, previewOrigin, accessToken);
   await page.goto(previewUrl, { waitUntil: 'load' });

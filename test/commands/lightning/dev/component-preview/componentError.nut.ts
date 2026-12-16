@@ -37,8 +37,8 @@ describe('lightning preview component error', () => {
 
   before(async () => {
     session = await getSession();
-    childProcess = startLightningDevServer(session, { AUTO_ENABLE_LOCAL_DEV: 'true' }, COMPONENT_NAME);
-    const previewUrl = await getPreviewURL(childProcess.stdout);
+    childProcess = await startLightningDevServer(session, { AUTO_ENABLE_LOCAL_DEV: 'true' }, COMPONENT_NAME);
+    const previewUrl = await getPreviewURL(childProcess);
     ({ browser, page } = await getPreview(previewUrl, session));
   });
 
