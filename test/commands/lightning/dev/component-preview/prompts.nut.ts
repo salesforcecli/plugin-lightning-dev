@@ -60,7 +60,7 @@ describe('lightning preview component prompts', () => {
   });
 
   it('should error out when local dev is not enabled and AUTO_ENABLE_LOCAL_DEV is false', async () => {
-    childProcess = startLightningDevServer(session, {
+    childProcess = await startLightningDevServer(session, {
       AUTO_ENABLE_LOCAL_DEV: false,
     });
 
@@ -70,7 +70,7 @@ describe('lightning preview component prompts', () => {
   });
 
   it('should error out when user answers "n" to enable local dev prompt', async () => {
-    childProcess = startLightningDevServer(session);
+    childProcess = await startLightningDevServer(session);
 
     // Wait for enable local dev prompt and answer Y to enable local dev
     await waitForPrompt(childProcess, promptMessages.getMessage('component.enable-local-dev'));
@@ -82,7 +82,7 @@ describe('lightning preview component prompts', () => {
   });
 
   it('should enable local dev and disable first party cookies and render page after selecting component when user answers "Y" to enable local dev', async () => {
-    childProcess = startLightningDevServer(session);
+    childProcess = await startLightningDevServer(session);
 
     // Wait for enable local dev prompt and answer Y to enable local dev
     await waitForPrompt(childProcess, promptMessages.getMessage('component.enable-local-dev'));
@@ -92,7 +92,7 @@ describe('lightning preview component prompts', () => {
     await waitForPrompt(childProcess, promptMessages.getMessage('component.select'));
     childProcess.stdin?.write('\n');
 
-    const previewUrl = await getPreviewURL(childProcess.stdout);
+    const previewUrl = await getPreviewURL(childProcess);
     ({ browser, page } = await getPreview(previewUrl, session));
 
     const greetingLocator = page.getByText('Hello World');
@@ -101,9 +101,9 @@ describe('lightning preview component prompts', () => {
   });
 
   it('should render without a prompt and disable first party cookies when AUTO_ENABLE_LOCAL_DEV=true', async () => {
-    childProcess = startLightningDevServer(session, { AUTO_ENABLE_LOCAL_DEV: 'true' }, COMPONENT_NAME);
+    childProcess = await startLightningDevServer(session, { AUTO_ENABLE_LOCAL_DEV: 'true' }, COMPONENT_NAME);
 
-    const previewUrl = await getPreviewURL(childProcess.stdout);
+    const previewUrl = await getPreviewURL(childProcess);
     ({ browser, page } = await getPreview(previewUrl, session));
 
     const greetingLocator = page.getByText('Hello World');
