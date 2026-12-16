@@ -89,7 +89,10 @@ export async function getPreview(previewUrl: string, session: TestSession): Prom
   const previewOrigin = new URL(previewUrl).origin;
   const headed = process.env.HEADED === 'true' || process.env.HEADED === '1';
   const browser = await chromium.launch({ headless: !headed });
-  const page = await browser.newPage();
+  // The org-hosted preview page opens a WebSocket to the dev server on localhost. Chromium's Local
+  // Network Access checks block that unless granted, and headless mode can't show the prompt.
+  const context = await browser.newContext({ permissions: ['local-network-access'] });
+  const page = await context.newPage();
   logPageDiagnostics(page);
 
   await establishSessionViaFrontDoor(page, previewOrigin, accessToken);
