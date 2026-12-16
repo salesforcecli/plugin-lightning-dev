@@ -3,12 +3,10 @@ updates:
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
-      interval: 'weekly'
-      day: 'saturday'
+      interval: 'monthly'
     versioning-strategy: 'increase'
     labels:
       - 'dependencies'
-    open-pull-requests-limit: 5
     pull-request-branch-name:
       separator: '-'
     commit-message:
@@ -16,13 +14,21 @@ updates:
       prefix: fix(deps)
       # no release for dev-deps
       prefix-development: chore(dev-deps)
+    # A dependency joins the first group it matches, so lwc-packages must stay first.
+    # Major bumps match no group, so each opens its own PR.
     groups:
       lwc-packages:
         patterns:
           - 'lwc'
-          - '@lwc/lwc-dev-server'
-          - '@lwc/sfdc-lwc-compiler'
+          - '@lwc/*'
+        update-types: ['minor', 'patch']
+      dev-dependencies:
+        dependency-type: 'development'
+        update-types: ['minor', 'patch']
+      prod-dependencies:
+        dependency-type: 'production'
+        update-types: ['minor', 'patch']
     ignore:
       - dependency-name: '@salesforce/dev-scripts'
-      - dependency-name: '*'
-        update-types: ['version-update:semver-major']
+      # Covers the versioned npm aliases (@lwc/sfdx-local-dev-dist-<api>) too
+      - dependency-name: '@lwc/sfdx-local-dev-dist*'
