@@ -18,7 +18,7 @@
     "@salesforce/lwc-dev-mobile-core": "4.0.0-alpha.14",
     "@salesforce/sf-plugins-core": "^11.3.12",
     "axios": "^1.22.0",
-    "glob": "^13.0.7",
+    "glob": "^14.0.6",
     "node-fetch": "^3.3.2",
     "open": "^10.2.0",
     "xml2js": "^0.6.2"
