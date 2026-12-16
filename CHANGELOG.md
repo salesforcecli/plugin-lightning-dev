@@ -1,3 +1,9 @@
+# [6.3.0](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.27...6.3.0) (2026-12-16)
+
+### Features
+
+- deprecate org API versions 67.0 and earlier @W-25146566@ ([#709](https://github.com/salesforcecli/plugin-lightning-dev/issues/709)) ([773fb4e](https://github.com/salesforcecli/plugin-lightning-dev/commit/773fb4ef1e367f90736b5017e371223015aa935d))
+
 ## [6.2.27](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.26...6.2.27) (2026-12-16)
 
 ### Bug Fixes
