@@ -68,10 +68,10 @@ export class ComponentUtils {
 
     if (parsedData.LightningComponentBundle) {
       parsedData.LightningComponentBundle.masterLabel = this.normalizeMetaProperty(
-        parsedData.LightningComponentBundle.masterLabel
+        parsedData.LightningComponentBundle.masterLabel,
       );
       parsedData.LightningComponentBundle.description = this.normalizeMetaProperty(
-        parsedData.LightningComponentBundle.description
+        parsedData.LightningComponentBundle.description,
       );
     }
 

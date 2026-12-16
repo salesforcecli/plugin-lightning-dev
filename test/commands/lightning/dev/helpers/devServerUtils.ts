@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TestSession } from '@salesforce/cli-plugins-testkit';
+import { Org } from '@salesforce/core';
 
 const CURRENT_FILE_PATH = fileURLToPath(import.meta.url);
 const CURRENT_DIR_PATH = path.dirname(CURRENT_FILE_PATH);
@@ -31,11 +32,7 @@ export const PLUGIN_ROOT_PATH = path.resolve(CURRENT_DIR_PATH, '../../../../..')
 
 /**
  * Returns the highest org API version the plugin ships a dev server for, read from
- * package.json's `apiVersionMetadata`. Scratch orgs are provisioned on whatever API
- * version the platform currently defaults to, which drifts ahead of the plugin; the
- * dev server rejects unsupported versions and exits before printing a preview URL.
- * Pinning the preview to this version keeps the e2e tests decoupled from that drift
- * and auto-tracks new versions as they are added to package.json.
+ * package.json's `apiVersionMetadata`. Auto-tracks new versions as they are added.
  *
  * @returns The max supported API version string (e.g. '67.0').
  */
@@ -50,6 +47,44 @@ export function getMaxSupportedApiVersion(): string {
 }
 
 /**
+ * Returns the API version to run the preview at: the lower of the org's max API version
+ * and the plugin's max supported version. Scratch orgs drift relative to the plugin in
+ * both directions around a release. When the org is ahead, the dev server rejects the
+ * org's version; when the plugin is ahead (e.g. support added before the org's release
+ * cutover), the org rejects metadata calls at the newer version. Either way the dev
+ * server exits before printing a preview URL.
+ *
+ * @param username - Username or alias of the org the preview targets.
+ * @returns The API version string to pass as --api-version (e.g. '68.0').
+ */
+export async function getPreviewApiVersion(username: string): Promise<string> {
+  const org = await Org.create({ aliasOrUsername: username });
+  const orgMaxVersion = await org.getConnection().retrieveMaxApiVersion();
+  const pluginMaxVersion = getMaxSupportedApiVersion();
+  const previewVersion = parseFloat(orgMaxVersion) < parseFloat(pluginMaxVersion) ? orgMaxVersion : pluginMaxVersion;
+  process.stderr.write(
+    `[nut] org max API ${orgMaxVersion}, plugin max API ${pluginMaxVersion}, previewing at ${previewVersion}\n`,
+  );
+  return previewVersion;
+}
+
+/**
+ * Forwards a dev server's stdout and stderr to the test runner's stderr, prefixed per line,
+ * so CI logs show what the server did after it printed the preview URL.
+ *
+ * @param child - Spawned dev server process with piped stdout and stderr.
+ */
+function forwardDevServerOutput(child: { stdout: Readable; stderr: Readable }): void {
+  const forward = (stream: string) => (chunk: Buffer) => {
+    for (const line of chunk.toString().split(/\r?\n/)) {
+      if (line.trim()) process.stderr.write(`[dev-server ${stream}] ${line}\n`);
+    }
+  };
+  child.stdout.on('data', forward('stdout'));
+  child.stderr.on('data', forward('stderr'));
+}
+
+/**
  * Extracts the first LWR preview URL from process output.
  *
  * @param output - Accumulated stdout/stderr text from the dev server.
@@ -61,20 +96,22 @@ function parsePreviewUrl(output: string): string | null {
 }
 
 /**
- * Wait for the preview URL to appear on the given stdout stream (e.g. childProcess.stdout).
- * The preview URL is only ever printed to stdout.
+ * Wait for the preview URL to appear on the child's stdout. The preview URL is only ever
+ * printed to stdout; stderr is collected so a timeout reports why the dev server failed.
  *
- * @param stdout - Readable stream (e.g. from a spawned process).
+ * @param child - Spawned dev server process with piped stdout and stderr.
  * @returns Promise that resolves with the preview URL, or rejects after MAX_WAIT_MS if not found.
  */
-export function getPreviewURL(stdout: Readable): Promise<string> {
+export function getPreviewURL(child: { stdout: Readable; stderr: Readable }): Promise<string> {
   return new Promise((resolve, reject) => {
     let output = '';
+    let stderr = '';
     const timerId = setTimeout(
-      () => reject(new Error(`Preview URL not returned within ${MAX_WAIT_MS / 1000} seconds`)),
+      () => reject(new Error(`Preview URL not returned within ${MAX_WAIT_MS / 1000} seconds.\nstderr:\n${stderr}`)),
       MAX_WAIT_MS,
     );
-    stdout?.on('data', (chunk: Buffer) => {
+    child.stderr.on('data', (chunk: Buffer) => (stderr += chunk.toString()));
+    child.stdout.on('data', (chunk: Buffer) => {
       output += chunk.toString();
       const previewUrl = parsePreviewUrl(output);
       if (previewUrl) {
@@ -90,7 +127,8 @@ export function getPreviewURL(stdout: Readable): Promise<string> {
  *
  * @param child - Spawned process with piped stdio.
  * @param prompt - Substring that indicates the prompt is shown.
- * @returns Promise that resolves with the combined output collected so far; rejects after MAX_WAIT_MS if prompt not seen.
+ * @returns Promise that resolves with the combined output collected so far; rejects after MAX_WAIT_MS if prompt
+ * not seen, with that output in the error message.
  */
 export function waitForPrompt(
   child: ChildProcessByStdio<Writable, Readable, Readable>,
@@ -99,11 +137,11 @@ export function waitForPrompt(
   return new Promise((resolve, reject) => {
     let output = '';
     const timerId = setTimeout(() => {
-      const err = new Error(
-        `Prompt "${prompt.slice(0, 40)}..." not shown within ${MAX_WAIT_MS / 1000} seconds.`,
-      ) as Error & { output?: string };
-      err.output = output;
-      reject(err);
+      reject(
+        new Error(
+          `Prompt "${prompt.slice(0, 40)}..." not shown within ${MAX_WAIT_MS / 1000} seconds.\noutput:\n${output}`,
+        ),
+      );
     }, MAX_WAIT_MS);
     const check = (chunk: Buffer | string): void => {
       output += chunk.toString();
@@ -153,13 +191,13 @@ export function waitForProcessExit(
  * @param username - Target org username or alias (passed as -o).
  * @param env - Optional env vars merged into the process environment.
  * @param componentName - Optional component name (--name); if omitted, the CLI may prompt.
- * @returns The spawned child process with piped stdio; use getPreviewURL(stdout) to get the preview URL.
+ * @returns The spawned child process with piped stdio; use getPreviewURL(child) to get the preview URL.
  */
-export function startLightningDevServer(
+export async function startLightningDevServer(
   session: TestSession,
   env = {},
   componentName?: string,
-): ChildProcessWithoutNullStreams {
+): Promise<ChildProcessWithoutNullStreams> {
   const scratchOrg = session.orgs.get('default');
   const username = scratchOrg?.username ?? '';
   const projectDir = session.project?.dir ?? '';
@@ -171,19 +209,18 @@ export function startLightningDevServer(
     OPEN_BROWSER: 'false',
     LIGHTNING_DEV_PRINT_PREVIEW_URL: 'true',
   };
-  // Pin the preview to the plugin's max supported API version. Scratch orgs are
-  // created on the platform's current default API version, which can be newer than
-  // any version the plugin bundles a dev server for; without this the dev server
-  // exits with an "unsupported API version" error and never prints a preview URL.
-  const args = [runJs, 'lightning', 'dev', 'component', '-o', username, '--api-version', getMaxSupportedApiVersion()];
+  const apiVersion = await getPreviewApiVersion(username);
+  const args = [runJs, 'lightning', 'dev', 'component', '-o', username, '--api-version', apiVersion];
   if (componentName) {
     args.push('--name', componentName);
   }
-  return spawn('node', args, {
+  const child = spawn('node', args, {
     cwd: projectDir,
     env: spawnEnv,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
+  forwardDevServerOutput(child);
+  return child;
 }
 
 /**
