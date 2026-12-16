@@ -1,3 +1,9 @@
+## [6.2.27](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.26...6.2.27) (2026-12-16)
+
+### Bug Fixes
+
+- **deps:** consolidate dependency bumps @W-25263042@ ([#712](https://github.com/salesforcecli/plugin-lightning-dev/issues/712)) ([6948aaf](https://github.com/salesforcecli/plugin-lightning-dev/commit/6948aafaf5ebc5a3827c8d3d2061beb1495324e2)), closes [#710](https://github.com/salesforcecli/plugin-lightning-dev/issues/710) [#710](https://github.com/salesforcecli/plugin-lightning-dev/issues/710)
+
 ## [6.2.26](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.25...6.2.26) (2026-12-11)
 
 ### Bug Fixes
