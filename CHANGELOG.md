@@ -1,3 +1,9 @@
+## [6.3.1](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.3.0...6.3.1) (2026-12-17)
+
+### Bug Fixes
+
+- **deps:** bump brace-expansion from 1.1.11 to 1.1.22 ([#717](https://github.com/salesforcecli/plugin-lightning-dev/issues/717)) ([96b5c64](https://github.com/salesforcecli/plugin-lightning-dev/commit/96b5c64cdd7ed0c410048d5b6a9a1b1fbce92bca))
+
 # [6.3.0](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.2.27...6.3.0) (2026-12-16)
 
 ### Features
