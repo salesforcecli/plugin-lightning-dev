@@ -1,3 +1,9 @@
+## [6.3.2](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.3.1...6.3.2) (2026-12-17)
+
+### Bug Fixes
+
+- **deps:** bump semver from 5.7.2 to 5.7.3 ([#729](https://github.com/salesforcecli/plugin-lightning-dev/issues/729)) ([263eabd](https://github.com/salesforcecli/plugin-lightning-dev/commit/263eabd8ccc28d334b7f03306d4de920b7321415))
+
 ## [6.3.1](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.3.0...6.3.1) (2026-12-17)
 
 ### Bug Fixes
