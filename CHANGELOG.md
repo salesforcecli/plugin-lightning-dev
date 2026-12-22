@@ -1,3 +1,9 @@
+## [6.3.3](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.3.2...6.3.3) (2026-12-22)
+
+### Bug Fixes
+
+- **deps:** bump http-cache-semantics from 4.1.1 to 4.3.0 ([#731](https://github.com/salesforcecli/plugin-lightning-dev/issues/731)) ([8a2f07b](https://github.com/salesforcecli/plugin-lightning-dev/commit/8a2f07b53a0797451f8c55069726bd47c7877832))
+
 ## [6.3.2](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.3.1...6.3.2) (2026-12-17)
 
 ### Bug Fixes
