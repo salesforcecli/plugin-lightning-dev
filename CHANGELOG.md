@@ -1,3 +1,9 @@
+## [6.3.4](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.3.3...6.3.4) (2026-12-23)
+
+### Bug Fixes
+
+- **deps:** bump parse5 from 8.0.0 to 8.1.1 ([#732](https://github.com/salesforcecli/plugin-lightning-dev/issues/732)) ([741f79f](https://github.com/salesforcecli/plugin-lightning-dev/commit/741f79f1235cf159e47bd88e978cdca91f1491b8))
+
 ## [6.3.3](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.3.2...6.3.3) (2026-12-22)
 
 ### Bug Fixes
