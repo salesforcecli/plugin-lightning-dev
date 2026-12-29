@@ -1,3 +1,9 @@
+## [6.3.5](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.3.4...6.3.5) (2026-12-29)
+
+### Bug Fixes
+
+- **deps:** bump node-forge from 1.4.4 to 1.5.0 ([#733](https://github.com/salesforcecli/plugin-lightning-dev/issues/733)) ([0f0c3aa](https://github.com/salesforcecli/plugin-lightning-dev/commit/0f0c3aa770673c6b3563c5b840d496f3d533c068))
+
 ## [6.3.4](https://github.com/salesforcecli/plugin-lightning-dev/compare/6.3.3...6.3.4) (2026-12-23)
 
 ### Bug Fixes
